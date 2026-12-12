@@ -1,0 +1,9 @@
+# Secrets and runtime state — never commit
+plug.json
+plug.json.bak
+plug_state.json
+*.log
+logs/
+__pycache__/
+*.pyc
+.venv/

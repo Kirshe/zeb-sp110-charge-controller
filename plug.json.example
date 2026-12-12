@@ -1,0 +1,12 @@
+{
+  "ip": "192.168.1.21",
+  "dev_id": "PASTE_DEVICE_ID",
+  "local_key": "PASTE_LOCAL_KEY",
+  "version": 3.4,
+  "on_below": 45,
+  "off_above": 80,
+  "force_on_below": 15,
+  "windows": [["20:00", "23:30"], ["07:00", "08:30"]],
+  "max_temp": 42,
+  "stale_hours": 3
+}
