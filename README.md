@@ -93,6 +93,8 @@ Symptom → cause:
 | `windows` | local `HH:MM` pairs the charger may run in. `end < start` crosses midnight. `[]` = 24×7 |
 | `on_below` / `off_above` | hysteresis band; wide gaps stop the relay chattering |
 | `force_on_below` | fail-safe: charge regardless of window, or the host dies and takes the automation with it |
+| `fail_safe_target` | level the fail-safe stays latched to (default 50). Windows are ignored until it is reached |
+| `temp_cooldown_min` | after a temperature cut, wait this long before energising again (default 30; the fail-safe overrides it) |
 | `max_temp` | °C at which an ON plug is cut immediately |
 | `stale_hours` | levels unchanged this long while "charging" = dead charger/cable/plug |
 
@@ -117,6 +119,28 @@ relay or detects a fault, so anything it sends is worth reading.
 ## Cost
 
 0.6 s CPU per tick, ~1.4 min/day, ≈11 mAh — about 0.25 % of a 4,500 mAh cell.
+
+## Why the fail-safe latches to a target
+
+Firing the fail-safe only long enough to clear the entry threshold is worse than not firing it. The
+sequence that motivated the latch, from the real log:
+
+```
+06:10  11%  -> on   (fail-safe: battery 11%)
+06:20  17%  -> off  (outside charge window, battery 17%)
+06:40  15%  -> on   (fail-safe: battery 15%)
+06:50  21%  -> off  (outside charge window, battery 21%)
+07:50  15%  -> on
+08:00  22%  -> off
+```
+
+Twenty minutes of charging gains about six points, then the window rule switches off and the phone
+drains back to the threshold. It never escapes, and the relay clicks every twenty minutes.
+
+So `fail_safe_target` latches: the tick after a fail-safe treats the windows as open and keeps charging
+until the target (default 50 %) is reached, then releases and normal window rules apply again. The
+latch lives in `plug_state.json` (`failsafe_recovery`) so it survives restarts, and the temperature
+guard still outranks it.
 
 ## Safety notes
 

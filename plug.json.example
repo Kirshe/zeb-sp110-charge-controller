@@ -6,6 +6,8 @@
   "on_below": 45,
   "off_above": 80,
   "force_on_below": 15,
+  "fail_safe_target": 50,
+  "temp_cooldown_min": 30,
   "windows": [["20:00", "23:30"], ["07:00", "08:30"]],
   "max_temp": 42,
   "stale_hours": 3
